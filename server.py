@@ -6,11 +6,11 @@ from datetime import datetime
 import random
 import asyncio
 
-# import serial
+import serial
 import time
 import urllib.parse
 import re
-# ser = serial.Serial("COM1", 9600, timeout=0.1)  # Adjust baud rate if necessary
+ser = serial.Serial("COM1", 9600, timeout=0.1)  # Adjust baud rate if necessary
 
 # MongoDB setup
 MONGO_URI = "mongodb://localhost:27017"  # Change this if needed
@@ -363,41 +363,24 @@ def extract_card_value(input_string):
     match = re.search(r"<Card:(.*?)>", input_string)
     return match.group(1) if match else None
 
-# async def read_from_serial():
-#     """Continuously reads card values from the casino shoe reader and adds them to the game."""
-#     while True:
-#         if ser.in_waiting > 0:
-#             raw_data = ser.readline().decode("utf-8").strip()
-#             card = extract_card_value(raw_data)
-#             print ("card:",card)
-#             if card:
-#                 await handle_add_card(card)
-#         await asyncio.sleep(0.1)  # Adjust delay if necessary
+async def read_from_serial():
+    """Continuously reads card values from the casino shoe reader and adds them to the game."""
+    while True:
+        if ser.in_waiting > 0:
+            raw_data = ser.readline().decode("utf-8").strip()
+            card = extract_card_value(raw_data)
+            print("card:", card)
+            if card:
+                await handle_add_card(card)
+        await asyncio.sleep(0.1)  # Adjust delay if necessary
 
-# async def main():
-#     print("Connected to:", ser.name)
-#     """Starts the WebSocket server and serial reader."""
-#     server = websockets.serve(handle_connection, "0.0.0.0", 6789)
-#     print("WebSocket server running on ws://localhost:6789")
-
-#     await asyncio.gather(server, read_from_serial())  # Run both tasks concurrently
-
-
-# if __name__ == "__main__":
-#     asyncio.run(main())
 async def main():
-    """Starts the WebSocket server."""
-    async with websockets.serve(handle_connection, "0.0.0.0", 6789):
-        print("WebSocket server running on ws://0.0.0.0:6789")
-        await asyncio.Future()
+    """Starts the WebSocket server and serial reader."""
+    print("Connected to:", ser.name)
+    server = websockets.serve(handle_connection, "0.0.0.0", 6789)
+    print("WebSocket server running on ws://0.0.0.0:6789")
+
+    await asyncio.gather(server, read_from_serial())  # Run both tasks concurrently
 
 if __name__ == "__main__":
     asyncio.run(main())
-# async def main():
-#     """Starts the WebSocket server."""
-#     async with websockets.serve(handle_connection, "localhost", 6789):
-#         print("WebSocket server running on ws://localhost:6789")
-#         await asyncio.Future()
-
-# if __name__ == "__main__":
-#     asyncio.run(main())
